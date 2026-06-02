@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="뭐먹지">
+<title>오늘 뭐 먹지?</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  background: #dff0fb;
+  color: #1a1a1a;
+  min-height: 100vh;
+  padding: 2rem 1rem 3rem;
+  display: flex;
+  justify-content: center;
+}
+@media (prefers-color-scheme: dark) {
+  body { background: #152030; color: #f0ede8; }
+  .card, .tab-wrap, .cbtn, .exinput, .addbtn { background: #1e2d3d !important; border-color: rgba(255,255,255,0.12) !important; color: #f0ede8 !important; }
+  .tab { color: #888 !important; }
+  .tab.on { background: #e8533a !important; color: #fff !important; }
+  .rc, .tag { background: #1a2d3d !important; color: #aaa !important; }
+  .rn.dim { color: #555 !important; }
+  input::placeholder { color: #555 !important; }
+}
+.app { width: 100%; max-width: 420px; }
+.hd { margin-bottom: 1.5rem; }
+.hd h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+.hd p { font-size: 13px; color: #777; margin-top: 3px; }
+.tab-wrap {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: #fff; border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 12px; overflow: hidden; margin-bottom: 1.25rem;
+}
+.tab {
+  padding: 12px 8px; font-size: 14px; font-weight: 600;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  background: transparent; color: #999; border: none; cursor: pointer;
+}
+.tab:first-child { border-right: 1px solid rgba(0,0,0,0.08); }
+.tab.on { background: #e8533a; color: #fff; }
+.sec { display: none; }
+.sec.on { display: block; }
+.card {
+  background: #fff; border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 16px; padding: 1.75rem 1rem;
+  text-align: center; margin-bottom: 1rem;
+  min-height: 130px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 7px;
+}
+.re { font-size: 44px; line-height: 1; }
+.rn { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.rn.dim { font-size: 15px; font-weight: 400; color: #bbb; }
+.rc {
+  font-size: 12px; color: #777;
+  background: #e8f5ff; padding: 3px 10px; border-radius: 20px;
+}
+.bigbtn {
+  width: 100%; padding: 15px;
+  font-size: 16px; font-weight: 700;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  background: #e8533a; color: #fff;
+  border: none; border-radius: 12px; cursor: pointer;
+  margin-bottom: 1rem;
+  transition: opacity 0.15s;
+}
+.bigbtn:active { opacity: 0.8; transform: scale(0.98); }
+.bigbtn:disabled { opacity: 0.3; }
+.cgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 1rem; }
+.cbtn {
+  padding: 14px 8px; background: #fff;
+  border: 1px solid rgba(0,0,0,0.1); border-radius: 12px;
+  cursor: pointer; font-size: 13px; font-weight: 600;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  color: #777; text-align: center;
+}
+.cbtn.on { border: 2px solid #e8533a; color: #e8533a; background: #fdf0ee; }
+.ce { font-size: 22px; display: block; margin-bottom: 4px; }
+.divider { height: 1px; background: rgba(0,0,0,0.08); margin: 0.75rem 0; }
+.label { font-size: 13px; font-weight: 600; color: #777; margin-bottom: 6px; display: block; }
+.exrow, .addrow { display: flex; gap: 7px; }
+.exinput {
+  flex: 1; font-size: 14px;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  padding: 10px 12px;
+  border: 1px solid rgba(0,0,0,0.12); border-radius: 10px;
+  background: #fff; color: #1a1a1a; outline: none;
+  -webkit-appearance: none;
+}
+.addbtn {
+  padding: 10px 14px; font-size: 14px; font-weight: 600;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  background: #fff; border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 10px; cursor: pointer; color: #1a1a1a; white-space: nowrap;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag {
+  display: flex; align-items: center; gap: 3px;
+  font-size: 12px; padding: 4px 10px 4px 12px;
+  background: #e8f5ff; border-radius: 20px; color: #555;
+}
+.tagx {
+  border: none; background: none; cursor: pointer;
+  font-size: 16px; color: #bbb; padding: 0; line-height: 1;
+}
+.exsec { margin-bottom: 0.875rem; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd">
+    <h1>오늘 뭐 먹지? 🍽️</h1>
+    <p>결정장애 해결사</p>
+  </div>
+
+  <div class="tab-wrap">
+    <button class="tab on" id="tab-r">🎲 완전 랜덤</button>
+    <button class="tab" id="tab-c">🗂️ 카테고리</button>
+  </div>
+
+  <div class="sec on" id="sec-r">
+    <div class="card">
+      <div class="re" id="r-e">🎲</div>
+      <div class="rn dim" id="r-n">버튼을 눌러보세요!</div>
+      <div class="rc" id="r-c" style="display:none"></div>
+    </div>
+    <div class="exsec">
+      <span class="label">빼고 싶은 음식</span>
+      <div class="exrow">
+        <input class="exinput" id="r-xi" placeholder="예: 떡볶이, 냉면…" />
+        <button class="addbtn" id="r-xadd">추가</button>
+      </div>
+      <div class="tags" id="r-xt"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="exsec">
+      <span class="label">음식 추가하기</span>
+      <div class="addrow">
+        <input class="exinput" id="r-ai" placeholder="추가할 음식 이름…" />
+        <button class="addbtn" id="r-aadd">추가</button>
+      </div>
+      <div class="tags" id="r-at"></div>
+    </div>
+    <button class="bigbtn" id="spin-btn">🎰 랜덤 뽑기</button>
+  </div>
+
+  <div class="sec" id="sec-c">
+    <div class="cgrid" id="cgrid"></div>
+    <div class="card">
+      <div class="re" id="c-e">👆</div>
+      <div class="rn dim" id="c-n">카테고리를 먼저 선택하세요</div>
+      <div class="rc" id="c-c" style="display:none"></div>
+    </div>
+    <div class="exsec">
+      <span class="label">빼고 싶은 음식</span>
+      <div class="exrow">
+        <input class="exinput" id="c-xi" placeholder="예: 짜장면…" />
+        <button class="addbtn" id="c-xadd">추가</button>
+      </div>
+      <div class="tags" id="c-xt"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="exsec">
+      <span class="label">음식 추가하기 (선택한 카테고리에 추가)</span>
+      <div class="addrow">
+        <input class="exinput" id="c-ai" placeholder="추가할 음식 이름…" />
+        <button class="addbtn" id="c-aadd">추가</button>
+      </div>
+      <div class="tags" id="c-at"></div>
+    </div>
+    <button class="bigbtn" id="pick-btn" disabled>메뉴 뽑기</button>
+  </div>
+</div>
+
+<script>
+var M = {
+  한식:{e:"🇰🇷",items:["삼겹살","비빔밥","김치찌개","된장찌개","불고기","냉면","순두부찌개","갈비탕","설렁탕","떡볶이","삼계탕","곱창","해장국","샤브샤브","회","잔치국수","솥밥","덮밥","치킨","닭볶음탕","닭갈비","육회","막국수"]},
+  중식:{e:"🥢",items:["짜장면","짬뽕","탕수육","마라탕","딤섬","깐풍기","양꼬치","마라샹궈","훠궈","완탕면"]},
+  양식:{e:"🍝",items:["파스타","스테이크","피자","리조또","버거","샐러드","크림수프","오믈렛","포케","샌드위치","베이글","타코"]},
+  일식:{e:"🍣",items:["스시","라멘","돈카츠","우동","오마카세","야키토리","타코야키","소바","규동"]},
+  분식:{e:"🥘",items:["김밥","떡볶이","순대","라면","튀김","쫄면","만두","핫도그"]},
+  기타:{e:"🌍",items:["태국 쌀국수","인도 카레","베트남 쌀국수","멕시칸","지중해 음식","터키 케밥"]}
+};
+var EMOJIS = ["🍜","🍲","🥘","🍛","🍝","🍣","🍗","🥩","🍖","🥗","🍱","🫕"];
+var selectedCat = null;
+var excl = {r:[], c:[]};
+var customAll = [];
+var customCat = {};
+
+function norm(s){ return s.replace(/\s/g,"").toLowerCase(); }
+function isExcl(name, p){
+  var nn = norm(name);
+  for(var i=0; i<excl[p].length; i++){
+    var ni = norm(excl[p][i]);
+    if(nn.indexOf(ni)!==-1 || ni.indexOf(nn)!==-1) return true;
+    var j=0;
+    for(var k=0; k<ni.length&&j<nn.length; k++) if(ni[k]===nn[j]) j++;
+    if(j===ni.length && ni.length>=2) return true;
+  }
+  return false;
+}
+function getAllItems(){
+  var arr=[];
+  Object.keys(M).forEach(function(cat){
+    M[cat].items.forEach(function(n){ arr.push({n:n,cat:cat}); });
+    if(customCat[cat]) customCat[cat].forEach(function(n){ arr.push({n:n,cat:cat}); });
+  });
+  customAll.forEach(function(n){ arr.push({n:n,cat:"기타"}); });
+  return arr;
+}
+function randEmoji(){ return EMOJIS[Math.floor(Math.random()*EMOJIS.length)]; }
+
+function addExcl(p){
+  var inp = document.getElementById(p+"-xi");
+  var v = inp.value.trim(); if(!v) return;
+  excl[p].push(v); renderExclTags(p); inp.value="";
+}
+function removeExcl(p,i){ excl[p].splice(i,1); renderExclTags(p); }
+function renderExclTags(p){
+  var c = document.getElementById(p+"-xt"); c.innerHTML="";
+  excl[p].forEach(function(v,i){
+    var t=document.createElement("div"); t.className="tag";
+    t.appendChild(document.createTextNode(v));
+    var b=document.createElement("button"); b.className="tagx"; b.textContent="×";
+    (function(idx){ b.addEventListener("click",function(){ removeExcl(p,idx); }); })(i);
+    t.appendChild(b); c.appendChild(t);
+  });
+}
+function addCustom(p){
+  if(p==="r"){
+    var inp=document.getElementById("r-ai"); var v=inp.value.trim(); if(!v) return;
+    customAll.push(v); renderCustomTags("r"); inp.value="";
+  } else {
+    if(!selectedCat){ alert("먼저 카테고리를 선택해주세요!"); return; }
+    var inp2=document.getElementById("c-ai"); var v2=inp2.value.trim(); if(!v2) return;
+    if(!customCat[selectedCat]) customCat[selectedCat]=[];
+    customCat[selectedCat].push(v2); renderCustomTags("c"); inp2.value="";
+  }
+}
+function removeCustom(p,i){
+  if(p==="r"){ customAll.splice(i,1); }
+  else { if(selectedCat&&customCat[selectedCat]) customCat[selectedCat].splice(i,1); }
+  renderCustomTags(p);
+}
+function renderCustomTags(p){
+  var c=document.getElementById(p+"-at"); c.innerHTML="";
+  var arr = (p==="r") ? customAll : (selectedCat&&customCat[selectedCat]?customCat[selectedCat]:[]);
+  arr.forEach(function(v,i){
+    var t=document.createElement("div"); t.className="tag";
+    t.appendChild(document.createTextNode(v));
+    var b=document.createElement("button"); b.className="tagx"; b.textContent="×";
+    (function(idx){ b.addEventListener("click",function(){ removeCustom(p,idx); }); })(i);
+    t.appendChild(b); c.appendChild(t);
+  });
+}
+function animate(ei,ni,ci,pool,catLabel){
+  var ticks=0;
+  var ne=document.getElementById(ei), nn=document.getElementById(ni), nc=document.getElementById(ci);
+  nn.classList.remove("dim"); nc.style.display="inline-block";
+  var iv=setInterval(function(){
+    var r=pool[Math.floor(Math.random()*pool.length)];
+    ne.textContent=randEmoji(); nn.textContent=r.n; nc.textContent=catLabel||r.cat;
+    ticks++;
+    if(ticks>16){ clearInterval(iv); }
+  },70);
+}
+
+document.getElementById("tab-r").addEventListener("click",function(){
+  document.getElementById("tab-r").classList.add("on");
+  document.getElementById("tab-c").classList.remove("on");
+  document.getElementById("sec-r").classList.add("on");
+  document.getElementById("sec-c").classList.remove("on");
+});
+document.getElementById("tab-c").addEventListener("click",function(){
+  document.getElementById("tab-c").classList.add("on");
+  document.getElementById("tab-r").classList.remove("on");
+  document.getElementById("sec-c").classList.add("on");
+  document.getElementById("sec-r").classList.remove("on");
+});
+document.getElementById("spin-btn").addEventListener("click",function(){
+  var pool=getAllItems().filter(function(i){ return !isExcl(i.n,"r"); });
+  if(!pool.length){ alert("제외한 음식이 너무 많아요!"); return; }
+  animate("r-e","r-n","r-c",pool,null);
+});
+document.getElementById("pick-btn").addEventListener("click",function(){
+  if(!selectedCat) return;
+  var items=M[selectedCat].items.slice();
+  if(customCat[selectedCat]) items=items.concat(customCat[selectedCat]);
+  var pool=items.filter(function(n){ return !isExcl(n,"c"); }).map(function(n){ return {n:n,cat:selectedCat}; });
+  if(!pool.length){ alert("제외한 음식이 너무 많아요!"); return; }
+  animate("c-e","c-n","c-c",pool,selectedCat);
+});
+document.getElementById("r-xadd").addEventListener("click",function(){ addExcl("r"); });
+document.getElementById("c-xadd").addEventListener("click",function(){ addExcl("c"); });
+document.getElementById("r-aadd").addEventListener("click",function(){ addCustom("r"); });
+document.getElementById("c-aadd").addEventListener("click",function(){ addCustom("c"); });
+document.getElementById("r-xi").addEventListener("keydown",function(e){ if(e.key==="Enter") addExcl("r"); });
+document.getElementById("c-xi").addEventListener("keydown",function(e){ if(e.key==="Enter") addExcl("c"); });
+document.getElementById("r-ai").addEventListener("keydown",function(e){ if(e.key==="Enter") addCustom("r"); });
+document.getElementById("c-ai").addEventListener("keydown",function(e){ if(e.key==="Enter") addCustom("c"); });
+
+var grid=document.getElementById("cgrid");
+Object.keys(M).forEach(function(cat){
+  var d=M[cat];
+  var btn=document.createElement("button"); btn.className="cbtn";
+  btn.innerHTML="<span class='ce'>"+d.e+"</span>"+cat;
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".cbtn").forEach(function(b){ b.classList.remove("on"); });
+    btn.classList.add("on"); selectedCat=cat;
+    document.getElementById("pick-btn").disabled=false;
+    document.getElementById("c-e").textContent=d.e;
+    var nm=document.getElementById("c-n"); nm.textContent=cat+" 준비 완료!"; nm.classList.add("dim");
+    var cc=document.getElementById("c-c"); cc.textContent=d.items.length+"가지 메뉴"; cc.style.display="inline-block";
+    renderCustomTags("c");
+  });
+  grid.appendChild(btn);
+});
+</script>
+</body>
+</html>
